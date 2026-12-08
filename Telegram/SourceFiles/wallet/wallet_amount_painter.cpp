@@ -38,7 +38,7 @@ namespace {
 } // namespace
 
 QString GramTicker() {
-	return u"GRAM"_q;
+	return u"AIRO"_q;
 }
 
 int GramDiamondCanvas(const style::font &font) {
