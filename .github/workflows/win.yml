@@ -58,8 +58,9 @@ jobs:
 
     strategy:
       matrix:
-       arch: [x64]
+        arch: [x64]
         generator: ["", "Ninja Multi-Config"]
+
 
     env:
       UPLOAD_ARTIFACT: "true"
