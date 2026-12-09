@@ -1744,7 +1744,7 @@ void GiftBox(
 		window->showSettings(Settings::CreditsId());
 		return false;
 	};
-	if (peer->isUser() && !peer->isSelf() && !premiumDisallowed) {
+	if (false && peer->isUser() && !peer->isSelf() && !premiumDisallowed) {
 		const auto premiumClickHandlerFilter = [=](const auto &...) {
 			Settings::ShowPremium(window, u"gift_send"_q);
 			return false;
@@ -2536,7 +2536,7 @@ void ShowStarGiftBox(
 	};
 
 	const auto user = peer->asUser();
-	if (user && !user->isSelf()) {
+	if (false && user && !user->isSelf()) {
 		GiftsPremium(
 			session,
 			peer

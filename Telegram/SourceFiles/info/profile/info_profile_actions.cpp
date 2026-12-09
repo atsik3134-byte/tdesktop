@@ -27,13 +27,16 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "boxes/peers/invite_to_bot_box.h"
 #include "boxes/peers/verify_peers_box.h"
 #include "boxes/choose_filter_box.h"
+#include "boxes/gift_credits_box.h"
 #include "boxes/peer_list_box.h"
 #include "boxes/report_messages_box.h"
+#include "boxes/send_story_box.h"
 #include "boxes/share_box.h"
 #include "boxes/star_gift_box.h"
 #include "boxes/translate_box.h"
 #include "core/application.h"
 #include "core/click_handler_types.h"
+#include "core/file_utilities.h"
 #include "core/ui_integration.h"
 #include "data/business/data_business_common.h"
 #include "data/business/data_business_info.h"
@@ -121,6 +124,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QGuiApplication>
 #include <QtGui/QClipboard>
+#include <QtGui/QImageReader>
+#include <QtGui/QMouseEvent>
 
 namespace Info {
 namespace Profile {
@@ -1715,6 +1720,27 @@ BlockPart DetailsFiller::makeInfo() {
 				AddPhoneSpoilerMenu(request.menu, user);
 			};
 			phoneLabel->setContextMenuHook(hook);
+
+			const auto airoNumberHint = result->add(
+				object_ptr<Ui::SlideWrap<Ui::FlatLabel>>(
+					result,
+					object_ptr<Ui::FlatLabel>(
+						result,
+						u"Номер куплен у компании AiroNumber"_q,
+						st::infoLabel)),
+				st::infoProfileLabeledPadding);
+			tracker.track(airoNumberHint);
+			airoNumberHint->setDuration(st::infoSlideDuration);
+			airoNumberHint->hide(anim::type::instant);
+			base::install_event_filter(phoneLabel, [=](not_null<QEvent*> e) {
+				if (e->type() == QEvent::MouseButtonRelease
+					&& static_cast<QMouseEvent*>(e.get())->button() == Qt::LeftButton) {
+					airoNumberHint->toggle(
+						!airoNumberHint->toggled(),
+						anim::type::normal);
+				}
+				return base::EventFilterResult::Continue;
+			});
 		}
 		auto label = user->isBot()
 			? tr::lng_info_about_label()
@@ -3273,7 +3299,53 @@ void ActionsFiller::fillUserActions(not_null<UserData*> user) {
 		addInviteToGroupAction(user);
 	}
 	addShareContactAction(user);
+	if (user->isSelf()) {
+		const auto controller = _controller->parentController();
+		const auto parentWidget = _wrap;
+		AddActionButton(
+			_wrap,
+			rpl::single(u"Опубликовать сторис"_q),
+			rpl::single(true),
+			[=] {
+				FileDialog::GetOpenPath(
+					parentWidget,
+					u"Выбрать фото для Сторис"_q,
+					FileDialog::ImagesFilter(),
+					crl::guard(controller, [=](FileDialog::OpenResult &&res) {
+						if (res.paths.isEmpty()) {
+							return;
+						}
+						const auto path = res.paths.front();
+						auto img = QImageReader(path).read();
+						if (img.isNull()) {
+							controller->showToast(u"Не удалось открыть фото"_q);
+							return;
+						}
+						controller->window().show(Box(SendStoryBox, SendStoryBoxArgs{
+							.controller = controller,
+							.peer = user,
+							.media = Api::SendStoryPhoto{
+								.image = std::move(img),
+								.path = path,
+							},
+						}));
+					}));
+			},
+			&st::infoIconShare);
+	}
 	if (!user->isSelf()) {
+		if (!user->isBot() && !user->isSupport() && !user->isVerifyCodes()) {
+			const auto controller = _controller->parentController();
+			AddActionButton(
+				_wrap,
+				rpl::single(u"Подарить звёзды"_q),
+				rpl::single(true),
+				[=] {
+					controller->window().show(
+						Box(Ui::GiftCreditsBox, user, nullptr));
+				},
+				&st::menuIconGiftPremium);
+		}
 		addEditContactAction(user);
 		addDeleteContactAction(user);
 	}

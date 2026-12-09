@@ -555,7 +555,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_collectible_username_info" = "This username was bought on **Fragment** on {date} for {price}";
 "lng_collectible_username_copy" = "Copy Link";
 "lng_collectible_phone_title" = "{phone} is a collectible phone number that belongs to";
-"lng_collectible_phone_info" = "This phone number was bought on **Fragment** on {date} for {price}";
+"lng_collectible_phone_info" = "Номер куплен у компании **AiroNumber** ({date} за {price})";
 "lng_collectible_phone_copy" = "Copy Phone Number";
 "lng_collectible_learn_more" = "Learn More";
 "lng_collectible_phone_copied" = "Phone number copied to clipboard.";
@@ -1865,8 +1865,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 "lng_info_personal_channel_label" = "Channel";
 "lng_info_mobile_label" = "Mobile";
-"lng_info_mobile_context_menu_fragment_about" = "This number is not tied to a SIM card and was acquired on {link}.";
-"lng_info_mobile_context_menu_fragment_about_link" = "Fragment";
+"lng_info_mobile_context_menu_fragment_about" = "Номер куплен у компании {link}.";
+"lng_info_mobile_context_menu_fragment_about_link" = "AiroNumber";
 "lng_info_mobile_hidden" = "Hidden";
 "lng_info_username_label" = "Username";
 "lng_info_usernames_label" = "also";

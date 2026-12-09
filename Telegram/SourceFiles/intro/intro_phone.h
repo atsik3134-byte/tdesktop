@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Ui {
 class PhonePartInput;
 class CountryCodeInput;
+class UsernameInput;
 class RoundButton;
 class FlatLabel;
 } // namespace Ui
@@ -61,10 +62,12 @@ private:
 	void hidePhoneError();
 
 	bool _changed = false;
+	bool _phoneMode = false;
 
 	object_ptr<CountryInput> _country;
 	object_ptr<Ui::CountryCodeInput> _code;
 	object_ptr<Ui::PhonePartInput> _phone;
+	object_ptr<Ui::UsernameInput> _nick;
 
 	QString _sentPhone;
 	mtpRequestId _sentRequest = 0;

@@ -62,6 +62,12 @@ PhoneWidget::PhoneWidget(
 	this,
 	st::introPhone,
 	[](const QString &s) { return Countries::Groups(s); })
+, _nick(
+	this,
+	st::introPhone,
+	rpl::single(u"Никнейм (например ritmada)"_q),
+	QString(),
+	QString())
 , _checkRequestTimer([=] { checkRequest(); }) {
 	_code->setAccessibleName(tr::lng_country_code(tr::now));
 	_phone->setAccessibleName(tr::lng_phone_number(tr::now));
@@ -89,9 +95,11 @@ PhoneWidget::PhoneWidget(
 	}, _code->lifetime());
 	connect(_phone, &Ui::PhonePartInput::changed, [=] { phoneChanged(); });
 	connect(_code, &Ui::CountryCodeInput::changed, [=] { phoneChanged(); });
+	connect(_nick, &Ui::UsernameInput::changed, [=] { phoneChanged(); });
 
-	setTitleText(tr::lng_phone_title());
-	setDescriptionText(tr::lng_phone_desc());
+	setTitleText(rpl::single(u"Вход по нику"_q));
+	setDescriptionText(rpl::single(
+		u"Введи никнейм — тебя сразу зарегистрирует и выдаст случайный стартовый номер. Красивый +888 можно купить у AiroNumber в @AiroMarketBot."_q));
 	getData()->updated.events(
 	) | rpl::on_next([=] {
 		countryChanged();
@@ -129,6 +137,44 @@ void PhoneWidget::setupQrLogin() {
 	qrLogin->setClickedCallback([=] {
 		goNextOrBack<QrWidget>();
 	});
+
+	const auto modeToggle = Ui::CreateChild<Ui::LinkButton>(
+		this,
+		u"Войти по номеру +888"_q);
+	modeToggle->show();
+	rpl::combine(
+		sizeValue(),
+		modeToggle->widthValue(),
+		qrLogin->heightValue()
+	) | rpl::on_next([=](QSize size, int w, int qh) {
+		modeToggle->moveToLeft(
+			(size.width() - w) / 2,
+			contentTop() + st::introQrLoginLinkTop + qh + 8);
+	}, modeToggle->lifetime());
+	modeToggle->setClickedCallback([=] {
+		_phoneMode = !_phoneMode;
+		modeToggle->setText(_phoneMode
+			? u"Войти по нику"_q
+			: u"Войти по номеру +888"_q);
+		if (_phoneMode) {
+			setTitleText(tr::lng_phone_title());
+			setDescriptionText(tr::lng_phone_desc());
+			_nick->hide();
+			_country->show();
+			_code->show();
+			_phone->show();
+			_phone->setFocusFast();
+		} else {
+			setTitleText(rpl::single(u"Вход по нику"_q));
+			setDescriptionText(rpl::single(
+				u"Введи никнейм — тебя сразу зарегистрирует и выдаст случайный стартовый номер. Красивый +888 можно купить у AiroNumber в @AiroMarketBot."_q));
+			_country->hide();
+			_code->hide();
+			_phone->hide();
+			_nick->show();
+			_nick->setFocusFast();
+		}
+	});
 }
 
 void PhoneWidget::resizeEvent(QResizeEvent *e) {
@@ -137,10 +183,16 @@ void PhoneWidget::resizeEvent(QResizeEvent *e) {
 	auto phoneTop = _country->y() + _country->height() + st::introPhoneTop;
 	_code->moveToLeft(contentLeft(), phoneTop);
 	_phone->moveToLeft(contentLeft() + _country->width() - st::introPhone.width, phoneTop);
+	_nick->resize(_country->width(), _nick->height());
+	_nick->moveToLeft(contentLeft(), contentTop() + st::introStepFieldTop);
 }
 
 void PhoneWidget::showPhoneError(rpl::producer<QString> text) {
-	_phone->showError();
+	if (_phoneMode) {
+		_phone->showError();
+	} else {
+		_nick->showError();
+	}
 	showError(std::move(text));
 }
 
@@ -161,6 +213,35 @@ void PhoneWidget::phoneChanged() {
 
 void PhoneWidget::submit() {
 	if (_sentRequest || isHidden()) {
+		return;
+	}
+
+	if (!_phoneMode) {
+		const auto nick = _nick->getLastText().trimmed();
+		if (nick.size() < 2) {
+			showPhoneError(rpl::single(u"Введи никнейм (от 2 символов)"_q));
+			_nick->setFocus();
+			return;
+		}
+		cancelNearestDcRequest();
+		hidePhoneError();
+		_checkRequestTimer.callEach(1000);
+		_sentPhone = nick;
+		api().instance().setUserPhone(_sentPhone);
+		_sentRequest = api().request(MTPauth_SendCode(
+			MTP_string(_sentPhone),
+			MTP_int(ApiId),
+			MTP_string(ApiHash),
+			MTP_codeSettings(
+				MTP_flags(0),
+				MTPVector<MTPbytes>(),
+				MTPstring(),
+				MTPBool())
+		)).done([=](const MTPauth_SentCode &result) {
+			phoneSubmitDone(result);
+		}).fail([=](const MTP::Error &error) {
+			phoneSubmitFail(error);
+		}).handleFloodErrors().send();
 		return;
 	}
 
@@ -296,12 +377,23 @@ void PhoneWidget::selectCountry(const QString &country) {
 }
 
 void PhoneWidget::setInnerFocus() {
-	_phone->setFocusFast();
+	if (_phoneMode) {
+		_phone->setFocusFast();
+	} else {
+		_nick->setFocusFast();
+	}
 }
 
 void PhoneWidget::activate() {
 	Step::activate();
 	showChildren();
+	if (_phoneMode) {
+		_nick->hide();
+	} else {
+		_country->hide();
+		_code->hide();
+		_phone->hide();
+	}
 	setInnerFocus();
 }
 

@@ -214,6 +214,7 @@ namespace {
 [[nodiscard]] const base::flat_map<QString, CurrencyRule> &CurrencyRulesMap() {
 	static const auto kRules = std::vector<std::pair<QString, CurrencyRule>>{
 		{ u"AED"_q, { "", ',', '.', true, true } },
+		{ u"AIRO"_q, { " Airo", ' ', '.', false, true, 2 } },
 		{ u"AFN"_q, {} },
 		{ u"ALL"_q, { "", '.', ',', false } },
 		{ u"AMD"_q, { "", ',', '.', false, true } },
