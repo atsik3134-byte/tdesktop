@@ -4914,11 +4914,13 @@ object_ptr<RpWidget> MakeGiftsList(GiftsListArgs &&args) {
 			}
 			if (!button) {
 				button = std::make_unique<GiftButton>(raw, &state->delegate);
+				button->setKeepFirstFrame(true);
 			}
 			const auto raw = button.get();
 			if (validated[index]) {
 				return;
 			}
+			raw->setKeepFirstFrame(true);
 			raw->show();
 			validated[index] = true;
 			const auto &descriptor = state->list[state->order[index]];

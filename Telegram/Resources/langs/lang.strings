@@ -424,8 +424,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_intro_qr_passkey" = "Log in using passkey";
 
 "lng_intro_fragment_title" = "Enter code";
-"lng_intro_fragment_about" = "Get the code for {phone_number} in the Anonymous Numbers section on Fragment.";
-"lng_intro_fragment_button" = "Open Fragment";
+"lng_intro_fragment_about" = "Get the code for {phone_number} in the Anonymous Numbers section on Airo.";
+"lng_intro_fragment_button" = "Open Airo";
 
 "lng_intro_email_setup_title" = "Choose a login email";
 "lng_intro_email_confirm_subtitle" = "Please check your email {email} (don't forget the spam folder) and enter the code we just sent you.";
@@ -544,7 +544,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 "lng_bot_username_title" = "Username";
 "lng_bot_username_description1" = "This link cannot be edited. You can acquire additional usernames on {link}.";
-"lng_bot_username_description1_link" = "Fragment";
+"lng_bot_username_description1_link" = "Airo";
 "lng_bot_usernames_activate_description" = "Do you want to show this link on the bot info page?";
 "lng_bot_usernames_deactivate_description" = "Do you want to hide this link from the bot info page?";
 "lng_bot_usernames_description" = "Drag and drop links to change the order in which they will be displayed on the bot info page.";
@@ -552,7 +552,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_bio_placeholder" = "Bio";
 
 "lng_collectible_username_title" = "{username} is a collectible username that belongs to";
-"lng_collectible_username_info" = "This username was bought on **Fragment** on {date} for {price}";
+"lng_collectible_username_info" = "This username was bought on **Airo** on {date} for {price}";
 "lng_collectible_username_copy" = "Copy Link";
 "lng_collectible_phone_title" = "{phone} is a collectible phone number that belongs to";
 "lng_collectible_phone_info" = "Номер куплен у компании **AiroNumber** ({date} за {price})";
@@ -3600,8 +3600,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_credits_summary_about" = "Buy Stars to unlock content and services in miniapps on Telegram.";
 "lng_credits_currency_summary_title" = "Airo Balance";
 "lng_credits_currency_summary_about" = "Offer Airo to submit post suggestions to channels on Telegram.";
-"lng_credits_currency_summary_in_button" = "Top-up via Fragment";
-"lng_credits_currency_summary_in_subtitle" = "You can top-up your Airo balance via Fragment.";
+"lng_credits_currency_summary_in_button" = "Top-up via Airo";
+"lng_credits_currency_summary_in_subtitle" = "You can top-up your Airo balance via Airo.";
 "lng_credits_currency_withdraw_title" = "Withdraw {amount}";
 "lng_credits_currency_withdraw_text" = "The Airo will go to your self-custodial wallet ({menu} {arrow} {money}).";
 "lng_credits_currency_withdraw_button" = "Withdraw";
@@ -3672,7 +3672,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_credits_box_history_entry_via" = "Via";
 "lng_credits_box_history_entry_play_market" = "Play Store";
 "lng_credits_box_history_entry_app_store" = "App Store";
-"lng_credits_box_history_entry_fragment" = "Fragment";
+"lng_credits_box_history_entry_fragment" = "Airo";
 "lng_credits_box_history_entry_anonymous" = "Unknown User";
 "lng_credits_box_history_entry_gift_name" = "Received Gift";
 "lng_credits_box_history_entry_giveaway_name" = "Received Prize";
@@ -4480,7 +4480,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_gift_availability_left#one" = "{count} of {amount} left";
 "lng_gift_availability_left#other" = "{count} of {amount} left";
 "lng_gift_availability_none" = "None of {amount} left";
-"lng_gift_value_about_average" = "This is the average sale price of {gift} gifts on Telegram and Fragment over the past month.";
+"lng_gift_value_about_average" = "This is the average sale price of {gift} gifts on Telegram and Airo over the past month.";
 "lng_gift_value_about_last" = "This is the price at which {gift} was last sold on {platform}.";
 "lng_gift_value_initial_sale" = "Initial Sale";
 "lng_gift_value_initial_price" = "Initial Price";
@@ -4488,13 +4488,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_gift_value_last_sale" = "Last Sale";
 "lng_gift_value_last_price" = "Last Price";
 "lng_gift_value_minimum_price" = "Minimum Price";
-"lng_gift_value_minimum_price_tooltip" = "{amount} is the floor price for {gift} gifts listed on Telegram and Fragment.";
+"lng_gift_value_minimum_price_tooltip" = "{amount} is the floor price for {gift} gifts listed on Telegram and Airo.";
 "lng_gift_vlaue_average_price" = "Average Price";
-"lng_gift_value_average_price_tooltip" = "{amount} is the average sale price of {gift} gifts on Telegram and Fragment over the past month.";
+"lng_gift_value_average_price_tooltip" = "{amount} is the average sale price of {gift} gifts on Telegram and Airo over the past month.";
 "lng_gift_value_availability#one" = "{count} {emoji} for sale on {platform} {arrow}";
 "lng_gift_value_availability#other" = "{count} {emoji} for sale on {platform} {arrow}";
 "lng_gift_value_telegram" = "Telegram";
-"lng_gift_value_fragment" = "Fragment";
+"lng_gift_value_fragment" = "Airo";
 "lng_gift_convert_sure_title" = "Convert Gift to Stars";
 "lng_gift_convert_sure_confirm#one" = "Do you want to convert this gift from {user} to **{count} Star**?";
 "lng_gift_convert_sure_confirm#other" = "Do you want to convert this gift from {user} to **{count} Stars**?";
@@ -4579,9 +4579,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_gift_transfer_password_title" = "Two-step verification";
 "lng_gift_transfer_password_description" = "Please enter your password to transfer.";
 "lng_gift_transfer_password_about" = "You can withdraw only if you have:";
-"lng_gift_transfer_confirm_title" = "Manage with Fragment";
-"lng_gift_transfer_confirm_text" = "You can use Fragment, a third-party service, to transfer {name} to your TON account. After that, you can manage it as an NFT with any TON wallet outside Telegram.\n\nYou can also move such NFTs back to your Telegram account via Fragment.";
-"lng_gift_transfer_confirm_button" = "Open Fragment";
+"lng_gift_transfer_confirm_title" = "Manage with Airo";
+"lng_gift_transfer_confirm_text" = "You can use Airo to transfer {name} to your Airo account. After that, you can manage it as an NFT with your Airo wallet.\n\nYou can also move such NFTs back to your profile via Airo.";
+"lng_gift_transfer_confirm_button" = "Open Airo";
 "lng_gift_transfer_unlocks_days#one" = "unlocks in {count} day";
 "lng_gift_transfer_unlocks_days#other" = "unlocks in {count} days";
 "lng_gift_transfer_unlocks_hours#one" = "unlocks in {count} hour";
@@ -4604,7 +4604,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_gift_transfer_update" = "Change Price";
 "lng_gift_transfer_unlist" = "Unlist";
 "lng_gift_transfer_locked_title" = "Action Locked";
-"lng_gift_transfer_locked_text" = "Transfer this gift to your Telegram account on Fragment to unlock this action.";
+"lng_gift_transfer_locked_text" = "Transfer this gift to your account on Airo to unlock this action.";
 "lng_gift_offer_button" = "Offer to Buy";
 "lng_gift_offer_title" = "Offer to Buy";
 "lng_gift_offer_stars_about" = "Choose how many Stars you'd like to offer for {name}.";
@@ -4709,7 +4709,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_gift_resale_sort_number" = "Sort by Number";
 "lng_gift_resale_for_grams" = "For Airo";
 "lng_gift_resale_for_stars" = "For Stars";
-"lng_gift_resale_from_fragment" = "From Fragment";
+"lng_gift_resale_from_fragment" = "From Airo";
 "lng_gift_resale_filter_all" = "Select All";
 "lng_gift_resale_model" = "Model";
 "lng_gift_resale_models#one" = "{count} Model";
@@ -6050,9 +6050,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_suggest_warn_text_ton" = "You won't receive **Airo** for the post if you delete it now. The post must remain visible for at least **24 hours** after it was published.";
 "lng_suggest_warn_delete_anyway" = "Delete Anyway";
 "lng_suggest_low_ton_title" = "{amount} Airo Needed";
-"lng_suggest_low_ton_text" = "You can add funds to your balance via the third-party platform Fragment.";
-"lng_suggest_low_ton_fragment" = "Add Funds via Fragment";
-"lng_suggest_low_ton_fragment_url" = "https://fragment.com/ads/topup";
+"lng_suggest_low_ton_text" = "You can add funds to your balance via Airo.";
+"lng_suggest_low_ton_fragment" = "Add Funds via Airo";
+"lng_suggest_low_ton_fragment_url" = "https://t.me/AiroMarketBot";
 
 "lng_reply_in_another_title" = "Reply in...";
 "lng_reply_in_another_chat" = "Reply in Another Chat";
@@ -8731,8 +8731,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_channel_earn_balance_button" = "Collect";
 "lng_channel_earn_balance_password_title" = "Two-step verification";
 "lng_channel_earn_balance_password_description" = "Please enter your password to collect.";
-"lng_channel_earn_balance_about" = "Collect your reward using Fragment, a third-party platform used by advertisers to pay for ads. {link}";
-"lng_channel_earn_balance_about_temp" = "In the coming weeks you will be able to collect your reward using Fragment, a third-party platform used by advertisers to pay ads. {link}";
+"lng_channel_earn_balance_about" = "Collect your reward using Airo. {link}";
+"lng_channel_earn_balance_about_temp" = "In the coming weeks you will be able to collect your reward using Airo. {link}";
 "lng_channel_earn_history_title" = "Transaction history";
 "lng_channel_earn_history_in" = "Rewards from ads";
 "lng_channel_earn_history_in_about" = "Rewards from ads displayed in";
@@ -8781,8 +8781,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_bot_earn_balance_button_all" = "Withdraw all stars";
 "lng_bot_earn_balance_button_locked" = "Withdraw";
 "lng_bot_earn_balance_button_buy_ads" = "Buy Ads";
-"lng_bot_earn_learn_credits_out_about" = "You can withdraw Stars using Fragment, or use Stars to advertise your bot. {link}";
-"lng_self_earn_learn_credits_out_about" = "You can withdraw from 10 Stars using Fragment. {link}";
+"lng_bot_earn_learn_credits_out_about" = "You can withdraw Stars using Airo, or use Stars to advertise your bot. {link}";
+"lng_self_earn_learn_credits_out_about" = "You can withdraw from 10 Stars using Airo. {link}";
 "lng_bot_earn_out_ph_max" = "Enter amount to withdraw (max. {amount})";
 "lng_bot_earn_balance_password_title" = "Two-step verification";
 "lng_bot_earn_balance_password_description" = "Please enter your password to collect.";
@@ -9095,7 +9095,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_wallet_row_collectible_in" = "Incoming collectible";
 "lng_wallet_row_collectible_out" = "Outgoing collectible";
 "lng_wallet_row_telegram" = "Telegram";
-"lng_wallet_row_fragment" = "Fragment";
+"lng_wallet_row_fragment" = "Airo";
 "lng_wallet_row_moved_from_profile" = "moved from profile";
 "lng_wallet_row_moved_to_profile" = "moved to profile";
 "lng_wallet_row_onchain_bought" = "Bought for {amount}";

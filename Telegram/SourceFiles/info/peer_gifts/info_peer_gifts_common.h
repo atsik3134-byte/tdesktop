@@ -181,6 +181,13 @@ public:
 	[[nodiscard]] virtual QImage cachedBadge(const GiftBadge &badge) = 0;
 	[[nodiscard]] virtual bool amPremium() = 0;
 	virtual void invalidateCache() = 0;
+	[[nodiscard]] virtual QImage cachedFirstFrame(
+		not_null<DocumentData*> document,
+		QSize request) const = 0;
+	virtual void cacheFirstFrame(
+		not_null<DocumentData*> document,
+		QSize request,
+		const QImage &frame) = 0;
 	[[nodiscard]] virtual QImage &craftUnavailableFrameCache(
 		not_null<GiftButton*> button,
 		TimeId until) = 0;
@@ -345,16 +352,40 @@ public:
 	QImage cachedBadge(const GiftBadge &badge) override;
 	bool amPremium() override;
 	void invalidateCache() override;
+	QImage cachedFirstFrame(
+		not_null<DocumentData*> document,
+		QSize request) const override;
+	void cacheFirstFrame(
+		not_null<DocumentData*> document,
+		QSize request,
+		const QImage &frame) override;
 	QImage &craftUnavailableFrameCache(
 		not_null<GiftButton*> button,
 		TimeId until) override;
 
 private:
+	struct FirstFrameKey {
+		uint64 id = 0;
+		int width = 0;
+		int height = 0;
+
+		friend inline bool operator<(
+				const FirstFrameKey &a,
+				const FirstFrameKey &b) {
+			return (a.id != b.id)
+				? (a.id < b.id)
+				: (a.width != b.width)
+				? (a.width < b.width)
+				: (a.height < b.height);
+		}
+	};
+
 	void updateCraftUnavailables();
 
 	const not_null<Main::Session*> _session;
 	std::unique_ptr<StickerPremiumMark> _hiddenMark;
 	base::flat_map<GiftBadge, QImage> _badges;
+	base::flat_map<FirstFrameKey, QImage> _firstFrames;
 	QSize _single;
 	QImage _bg;
 	GiftButtonMode _mode = GiftButtonMode::Full;

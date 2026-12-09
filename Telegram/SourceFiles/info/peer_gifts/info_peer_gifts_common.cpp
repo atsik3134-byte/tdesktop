@@ -280,7 +280,8 @@ GiftButton::GiftButton(
 	not_null<GiftButtonDelegate*> delegate)
 : AbstractButton(parent)
 , _delegate(delegate)
-, _lockedTimer([=] { refreshLocked(); }) {
+, _lockedTimer([=] { refreshLocked(); })
+, _kept(std::make_unique<KeptFrame>()) {
 	style::PaletteChanged() | rpl::on_next([=] {
 		_delegate->invalidateCache();
 		update();
@@ -292,13 +293,27 @@ GiftButton::~GiftButton() {
 }
 
 void GiftButton::onStateChanged(State was, StateChangeSource source) {
+	const auto diff = state() ^ was;
 	if (_check) {
-		const auto diff = state() ^ was;
 		if (diff & State::Enum::Over) {
 			_check->setActive(state() & State::Enum::Over);
 		}
 		if (diff & State::Enum::Down) {
 			_check->setPressed(state() & State::Enum::Down);
+		}
+	}
+	if ((diff & State::Enum::Over)
+		&& (_playback == GiftButtonPlayback::Hover)) {
+		const auto over = (state() & State::Enum::Over) != 0;
+		if (over && !_player && _createPlayer) {
+			_createPlayer();
+		} else if (!over
+			&& _player
+			&& _kept
+			&& !_kept->first.isNull()) {
+			_player = nullptr;
+			_playerDocument = nullptr;
+			update();
 		}
 	}
 }
@@ -529,6 +544,15 @@ void GiftButton::setDocument(not_null<DocumentData*> document) {
 	if (_kept) {
 		*_kept = KeptFrame();
 	}
+	const auto initialRequest = stickerSize() * style::DevicePixelRatio();
+	const auto cached = _delegate->cachedFirstFrame(document, initialRequest);
+	if (!cached.isNull()) {
+		_playbackRest = cached;
+		if (_kept) {
+			_kept->first = cached;
+			_kept->request = initialRequest;
+		}
+	}
 	const auto create = [=] {
 		auto result = std::unique_ptr<HistoryView::StickerPlayer>();
 		const auto sticker = document->sticker();
@@ -544,7 +568,7 @@ void GiftButton::setDocument(not_null<DocumentData*> document) {
 					media.get(),
 					ChatHelpers::StickerLottieSize::InlineResults,
 					box,
-					Lottie::Quality::High));
+					Lottie::Quality::Default));
 		} else if (sticker->isWebm()) {
 			result = std::make_unique<HistoryView::WebmPlayer>(
 				media->owner()->location(),
@@ -567,8 +591,20 @@ void GiftButton::setDocument(not_null<DocumentData*> document) {
 		return media->loaded();
 	}) | rpl::on_next([=] {
 		_mediaLifetime.destroy();
-		if (_playback == GiftButtonPlayback::Hover
-			|| !document->sticker()->isWebm()) {
+		if (_playback == GiftButtonPlayback::Hover) {
+			_createPlayer = create;
+			const auto request = stickerSize() * style::DevicePixelRatio();
+			const auto hasCached = !_delegate->cachedFirstFrame(
+				document,
+				request).isNull();
+			if (!hasCached || isOver()) {
+				create();
+			} else {
+				_playerDocument = media->owner();
+				update();
+			}
+			return;
+		} else if (!document->sticker()->isWebm()) {
 			create();
 			return;
 		}
@@ -579,8 +615,10 @@ void GiftButton::setDocument(not_null<DocumentData*> document) {
 		};
 		update();
 	});
-	if (_playerDocument) {
-		_mediaLifetime.destroy();
+	if (_playerDocument || !_createPlayer) {
+		if (_playerDocument) {
+			_mediaLifetime.destroy();
+		}
 	}
 }
 
@@ -641,10 +679,16 @@ void GiftButton::pendingPlayerRepaint() {
 }
 
 void GiftButton::captureFirstFrame(const QImage &frame, int index) {
-	if (!_kept || index || frame.isNull()) {
+	if (index || frame.isNull()) {
 		return;
 	}
 	const auto request = stickerSize() * style::DevicePixelRatio();
+	if (_resolvedDocument) {
+		_delegate->cacheFirstFrame(_resolvedDocument, request, frame);
+	}
+	if (!_kept) {
+		return;
+	}
 	if (_kept->first.isNull() || _kept->request != request) {
 		_kept->first = frame;
 		_kept->request = request;
@@ -1133,10 +1177,24 @@ void GiftButton::paint(QPainter &p, float64 craftProgress) {
 
 	auto frame = QImage();
 	auto size = QSize();
+	const auto over = isOver() && !isHidden();
 	const auto ready = _player && _player->ready();
-	if (_kept && !_kept->first.isNull() && (silhouette || !ready)) {
-		if (silhouette) {
-			_player = nullptr;
+	const auto useKeptStill = _kept
+		&& !_kept->first.isNull()
+		&& (silhouette
+			|| !ready
+			|| (_playback == GiftButtonPlayback::Hover && !over));
+	if (useKeptStill) {
+		if (silhouette || (_player && _playback == GiftButtonPlayback::Hover && !over)) {
+			crl::on_main(this, [=] {
+				if (_player
+					&& _kept
+					&& !_kept->first.isNull()
+					&& (silhouette || (_playback == GiftButtonPlayback::Hover && !isOver()))) {
+					_player = nullptr;
+					_playerDocument = nullptr;
+				}
+			});
 		}
 		frame = _kept->first;
 		size = frame.size() / style::DevicePixelRatio();
@@ -1161,8 +1219,22 @@ void GiftButton::paint(QPainter &p, float64 craftProgress) {
 		_playerFinished = (info.index + 1 == _player->framesCount());
 		if (_playback != GiftButtonPlayback::Hover) {
 			stepPlayback(frame, info.index, paused);
-		} else if (!still && (!_playerFinished || !paused)) {
-			_player->markFrameShown();
+		} else {
+			if (!over && _kept && !_kept->first.isNull()) {
+				crl::on_main(this, [=] {
+					if (_playback == GiftButtonPlayback::Hover
+						&& !isOver()
+						&& _player
+						&& _kept
+						&& !_kept->first.isNull()) {
+						_player = nullptr;
+						_playerDocument = nullptr;
+					}
+				});
+			}
+			if (!still && (!_playerFinished || !paused)) {
+				_player->markFrameShown();
+			}
 		}
 		size = frame.size() / style::DevicePixelRatio();
 	} else if (!_player && _createPlayer) {
@@ -1588,6 +1660,33 @@ bool Delegate::amPremium() {
 void Delegate::invalidateCache() {
 	_bg = QImage();
 	_badges.clear();
+}
+
+QImage Delegate::cachedFirstFrame(
+		not_null<DocumentData*> document,
+		QSize request) const {
+	const auto key = FirstFrameKey{
+		.id = document->id,
+		.width = request.width(),
+		.height = request.height(),
+	};
+	const auto i = _firstFrames.find(key);
+	return (i != end(_firstFrames)) ? i->second : QImage();
+}
+
+void Delegate::cacheFirstFrame(
+		not_null<DocumentData*> document,
+		QSize request,
+		const QImage &frame) {
+	if (frame.isNull()) {
+		return;
+	}
+	const auto key = FirstFrameKey{
+		.id = document->id,
+		.width = request.width(),
+		.height = request.height(),
+	};
+	_firstFrames.emplace(key, frame);
 }
 
 QImage &Delegate::craftUnavailableFrameCache(
